@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Биология 9 класс — Подготовка к СОЧ (2 четверть)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        },
+                        bio: {
+                            red: '#e11d48',
+                            amber: '#d97706',
+                            emerald: '#059669',
+                            indigo: '#4f46e5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Плавные переходы и кастомные стили для 3D-флипа карточек */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        /* Скрытие скроллбара для горизонтальных табов на мобильных */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .tab-active {
+            background-color: #0284c7;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.25);
+        }
+        .section-fade {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Верхняя шапка сайта -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md">
+                    <i data-lucide="microscope" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">Биология 9 класс</h1>
+                    <p class="text-xs text-slate-500 font-medium">Интерактивная подготовка к СОЧ • 2 четверть</p>
+                </div>
+            </div>
+            <!-- Индикатор прогресса по тесту -->
+            <div class="hidden sm:flex items-center gap-3 bg-slate-100 px-3 py-1.5 rounded-full">
+                <span class="text-xs font-semibold text-slate-600">Статус теста:</span>
+                <span id="header-quiz-score" class="text-xs font-bold text-sky-600">0 / 10</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер с сайдбаром и контентом -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6">
+
+        <!-- Боковая навигация (на мобильных превращается в горизонтальную ленту) -->
+        <aside class="lg:w-72 flex-shrink-0">
+            <nav class="bg-white rounded-2xl shadow-sm border border-slate-200 p-2 lg:p-3 sticky top-24 flex lg:flex-col gap-1 overflow-x-auto no-scrollbar">
+                <button onclick="switchTab('block1')" id="nav-block1" class="nav-btn tab-active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap lg:whitespace-normal text-left">
+                    <i data-lucide="droplet" class="w-5 h-5 flex-shrink-0"></i>
+                    <div>
+                        <div>Блок 1: Кровь и иммунитет</div>
+                        <div class="text-[11px] opacity-80 font-normal hidden lg:block">Состав, свертывание, резус, вакцины</div>
+                    </div>
+                </button>
+                <button onclick="switchTab('block2')" id="nav-block2" class="nav-btn text-slate-600 hover:bg-slate-100 flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap lg:whitespace-normal text-left">
+                    <i data-lucide="bone" class="w-5 h-5 flex-shrink-0"></i>
+                    <div>
+                        <div>Блок 2: Опора и движение</div>
+                        <div class="text-[11px] opacity-70 font-normal hidden lg:block">Строение кости, остеон, суставы</div>
+                    </div>
+                </button>
+                <button onclick="switchTab('block3')" id="nav-block3" class="nav-btn text-slate-600 hover:bg-slate-100 flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap lg:whitespace-normal text-left">
+                    <i data-lucide="brain" class="w-5 h-5 flex-shrink-0"></i>
+                    <div>
+                        <div>Блок 3: Нервная система</div>
+                        <div class="text-[11px] opacity-70 font-normal hidden lg:block">Рефлексы, мозг, ВНС, здоровье</div>
+                    </div>
+                </button>
+
+                <div class="hidden lg:block my-2 border-t border-slate-100"></div>
+
+                <button onclick="switchTab('flashcards')" id="nav-flashcards" class="nav-btn text-slate-600 hover:bg-slate-100 flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap lg:whitespace-normal text-left">
+                    <i data-lucide="layers" class="w-5 h-5 flex-shrink-0 text-amber-500"></i>
+                    <div>
+                        <div>Флеш-карточки</div>
+                        <div class="text-[11px] opacity-70 font-normal hidden lg:block">Тренажер ключевых терминов</div>
+                    </div>
+                </button>
+                <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn text-slate-600 hover:bg-slate-100 flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap lg:whitespace-normal text-left">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 flex-shrink-0 text-emerald-500"></i>
+                    <div>
+                        <div>Итоговый тест (10 вопросов)</div>
+                        <div class="text-[11px] opacity-70 font-normal hidden lg:block">Проверка по всем 3 блокам</div>
+                    </div>
+                </button>
+            </nav>
+        </aside>
+
+        <!-- Основная область контента -->
+        <main class="flex-1 min-w-0">
+
+            <!-- ========================================== -->
+            <!-- БЛОК 1: КРОВЬ И ИММУНИТЕТ                  -->
+            <!-- ========================================== -->
+            <section id="content-block1" class="tab-content section-fade space-y-6">
+                <!-- Заголовок блока -->
+                <div class="bg-gradient-to-r from-rose-600 to-rose-500 rounded-2xl p-6 text-white shadow-sm">
+                    <div class="inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs font-semibold mb-3">
+                        <i data-lucide="heart-pulse" class="w-3.5 h-3.5"></i> Темы 1–10
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold">Блок 1: Кровь и иммунитет</h2>
+                    <p class="text-rose-100 mt-2 text-sm sm:text-base max-w-2xl">Изучите состав крови, механизмы свертывания, агглютинации, резус-конфликта и особенности работы иммунной системы при вакцинации.</p>
+                </div>
+
+                <!-- 1.1 Состав и функции компонентов крови -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2 mb-4">
+                        <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm font-bold">1</span>
+                        Состав крови и функции её компонентов
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-bold text-amber-900">Плазма крови</span>
+                                <span class="text-xs font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">55–60%</span>
+                            </div>
+                            <p class="text-sm text-amber-800 mb-2">Жидкая часть крови: вода (~90%), белки (7–8%), соли, глюкоза, гормоны, продукты обмена.</p>
+                            <ul class="text-xs text-amber-900 space-y-1 list-disc list-inside">
+                                <li><strong>Глюкоза</strong> — энергетическая функция (источник АТФ).</li>
+                                <li><strong>Фибриноген (белок)</strong> — участие в свертывании крови.</li>
+                                <li><strong>Гепарин (углевод/антикоагулянт)</strong> — разжижает кровь, препятствует тромбообразованию.</li>
+                                <li><strong>Альбумины и глобулины</strong> — транспорт веществ, иммунная защита (антитела).</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-bold text-rose-900">Форменные элементы</span>
+                                <span class="text-xs font-bold bg-rose-200 text-rose-900 px-2 py-0.5 rounded-full">40–45%</span>
+                            </div>
+                            <ul class="text-sm text-rose-900 space-y-2">
+                                <li><strong class="text-rose-700">Эритроциты:</strong> безъядерные красные клетки с гемоглобином. Транспорт O₂ и CO₂.</li>
+                                <li><strong class="text-sky-700">Лейкоциты:</strong> бесцветные клетки с ядром. Иммунитет, фагоцитоз, выработка антител.</li>
+                                <li><strong class="text-amber-700">Тромбоциты:</strong> безъядерные кровяные пластинки. Участвуют в свертывании крови.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1.2 ИНТЕРАКТИВ: Сравнение эритроцитов человека и лягушки -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm font-bold">2</span>
+                            Интерактивное сравнение эритроцитов
+                        </h3>
+                        <!-- Переключатель -->
+                        <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+                            <button id="btn-rbc-human" onclick="toggleRBC('human')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-rose-600 shadow-sm">Человек</button>
+                            <button id="btn-rbc-frog" onclick="toggleRBC('frog')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">Лягушка</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center bg-slate-50 p-5 rounded-xl border border-slate-200">
+                        <!-- SVG иллюстрация -->
+                        <div class="md:col-span-5 flex flex-col items-center justify-center">
+                            <div id="rbc-svg-container" class="w-48 h-48 flex items-center justify-center">
+                                <!-- Заполняется через JS -->
+                            </div>
+                            <span id="rbc-caption" class="text-xs font-semibold text-slate-500 mt-2">Двояковогнутый диск без ядра</span>
+                        </div>
+                        <!-- Описание характеристик -->
+                        <div class="md:col-span-7 space-y-3" id="rbc-info">
+                            <!-- Заполняется через JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1.3 Коагуляция (3 этапа свертывания крови) -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2 mb-4">
+                        <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm font-bold">3</span>
+                        Коагуляционный механизм свертывания крови (3 этапа)
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="relative p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="text-xs font-bold text-rose-600 uppercase tracking-wider mb-1">Этап I</div>
+                            <h4 class="font-bold text-slate-900 text-sm mb-2">Образование тромбопластина</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">При повреждении сосуда тромбоциты разрушаются и выделяют фермент <strong>тромбопластин</strong>. В реакции обязательно участвуют <strong>ионы Ca²⁺</strong> и витамин K.</p>
+                        </div>
+                        <div class="relative p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="text-xs font-bold text-rose-600 uppercase tracking-wider mb-1">Этап II</div>
+                            <h4 class="font-bold text-slate-900 text-sm mb-2">Протромбин → Тромбин</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Под действием тромбопластина и Ca²⁺ неактивный белок плазмы <strong>протромбин</strong> превращается в активный фермент <strong>тромбин</strong>.</p>
+                        </div>
+                        <div class="relative p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="text-xs font-bold text-rose-600 uppercase tracking-wider mb-1">Этап III</div>
+                            <h4 class="font-bold text-slate-900 text-sm mb-2">Фибриноген → Фибрин</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Тромбин переводит растворимый белок <strong>фибриноген</strong> в нерастворимые нити <strong>фибрина</strong>. Образуется сетка, задерживающая эритроциты — формируется <strong>тромб</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1.4 Агглютинация и Резус-конфликт -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Агглютинация -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2 mb-3">
+                            <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm font-bold">4</span>
+                            Агглютинация и группы крови (AB0)
+                        </h3>
+                        <p class="text-xs text-slate-600 mb-3"><strong>Агглютинация</strong> — склеивание и разрушение эритроцитов при встрече одноименных агглютиногенов (A, B на мембране эритроцитов) и агглютининов (α, β в плазме): <code>A + α</code> или <code>B + β</code>.</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700">
+                                        <th class="p-2 border border-slate-200 rounded-tl-lg">Группа</th>
+                                        <th class="p-2 border border-slate-200">Агглютиноген (эритроцит)</th>
+                                        <th class="p-2 border border-slate-200 rounded-tr-lg">Агглютинин (плазма)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="p-2 border border-slate-200 font-bold">I (0)</td><td class="p-2 border border-slate-200">нет</td><td class="p-2 border border-slate-200">α и β</td></tr>
+                                    <tr class="bg-slate-50"><td class="p-2 border border-slate-200 font-bold">II (A)</td><td class="p-2 border border-slate-200">A</td><td class="p-2 border border-slate-200">β</td></tr>
+                                    <tr><td class="p-2 border border-slate-200 font-bold">III (B)</td><td class="p-2 border border-slate-200">B</td><td class="p-2 border border-slate-200">α</td></tr>
+                                    <tr class="bg-slate-50"><td class="p-2 border border-slate-200 font-bold">IV (AB)</td><td class="p-2 border border-slate-200">A и B</td><td class="p-2 border border-slate-200">нет</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-2">*I(0) — универсальный донор; IV(AB) — универсальный реципиент (в малых дозах).</p>
+                    </div>
+
+                    <!-- Резус-конфликт -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2 mb-3">
+                            <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm font-bold">5</span>
+                            Резус-конфликт (антиген D)
+                        </h3>
+                        <div class="space-y-3 text-xs text-slate-700">
+                            <div class="p-3 rounded-xl bg-rose-50 border border-rose-100">
+                                <div class="font-bold text-rose-800 mb-1">При беременности (мать Rh⁻, плод Rh⁺):</div>
+                                <ol class="list-decimal list-inside space-y-1">
+                                    <li>При 1-й беременности (чаще при родах) эритроциты плода с <strong>антигеном D</strong> попадают в кровь матери.</li>
+                                    <li><strong>Иммунная система матери</strong> распознаёт антиген D как чужеродный и вырабатывает <strong>антитела (анти-D)</strong> и клетки памяти.</li>
+                                    <li>При 2-й беременности антитела матери проникают через плаценту и разрушают эритроциты плода → развивается <strong>гемолитическая болезнь (анемия)</strong>.</li>
+                                </ol>
+                            </div>
+                            <div class="p-3 rounded-xl bg-amber-50 border border-amber-100">
+                                <div class="font-bold text-amber-800 mb-1">При переливании крови:</div>
+                                <p>Если человеку с <strong>Rh⁻</strong> перелить кровь <strong>Rh⁺</strong>: при 1-м переливании вырабатываются антитела; при повторном происходит массовая <strong>агглютинация</strong> и разрушение эритроцитов (гемолитический шок).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1.5 Иммунитет, Вакцина vs Сыворотка -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-900 mb-3">Клеточный vs Гуморальный иммунитет</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700">
+                                        <th class="p-2 border border-slate-200">Признак</th>
+                                        <th class="p-2 border border-slate-200">Клеточный</th>
+                                        <th class="p-2 border border-slate-200">Гуморальный</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="p-2 border border-slate-200 font-semibold">Главные клетки</td><td class="p-2 border border-slate-200"><strong>Т-лимфоциты</strong>, фагоциты</td><td class="p-2 border border-slate-200"><strong>В-лимфоциты</strong></td></tr>
+                                    <tr class="bg-slate-50"><td class="p-2 border border-slate-200 font-semibold">Механизм</td><td class="p-2 border border-slate-200">Прямое уничтожение заражённых клеток</td><td class="p-2 border border-slate-200">Выработка <strong>антител</strong> в плазму</td></tr>
+                                    <tr><td class="p-2 border border-slate-200 font-semibold">Среда действия</td><td class="p-2 border border-slate-200">Внутри/на уровне клеток</td><td class="p-2 border border-slate-200">В жидкостях (кровь, лимфа)</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-900 mb-3">Вакцина vs Лечебная сыворотка</h3>
+                        <div class="grid grid-cols-2 gap-3 text-xs">
+                            <div class="p-3 rounded-xl bg-sky-50 border border-sky-200">
+                                <div class="font-bold text-sky-900 text-sm mb-1">Вакцина</div>
+                                <p class="text-sky-800 mb-1"><strong>Состав:</strong> ослабленные или убитые микробы (антигены).</p>
+                                <p class="text-sky-800 mb-1"><strong>Цель:</strong> профилактика (до болезни).</p>
+                                <p class="text-sky-800"><strong>Иммунитет:</strong> активный, долгий (вырабатываются <em>клетки памяти</em>).</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                                <div class="font-bold text-emerald-900 text-sm mb-1">Сыворотка</div>
+                                <p class="text-emerald-800 mb-1"><strong>Состав:</strong> готовые <strong>антитела</strong> (из плазмы крови).</p>
+                                <p class="text-emerald-800 mb-1"><strong>Цель:</strong> экстренное лечение (при болезни).</p>
+                                <p class="text-emerald-800"><strong>Иммунитет:</strong> пассивный, короткий (действует сразу).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1.6 ИНТЕРАКТИВ: График первичного и вторичного иммунного ответа -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm font-bold">6</span>
+                                График иммунного ответа при вакцинации
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-1">Нажмите на кнопки, чтобы увидеть динамику выработки антител и роль клеток памяти.</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="highlightVaccine('primary')" id="btn-vac-1" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white shadow-sm transition-all">1-я вакцинация</button>
+                            <button onclick="highlightVaccine('secondary')" id="btn-vac-2" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">2-я вакцинация</button>
+                            <button onclick="highlightVaccine('both')" id="btn-vac-both" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">Обе</button>
+                        </div>
+                    </div>
+
+                    <div class="w-full h-64 sm:h-72 relative bg-slate-50 rounded-xl border border-slate-200 p-2">
+                        <canvas id="vaccineChart" class="w-full h-full"></canvas>
+                    </div>
+                    <div id="vaccine-explanation" class="mt-3 p-3 rounded-xl bg-sky-50 border border-sky-100 text-xs text-sky-900">
+                        <strong>Первичный ответ:</strong> после 1-го введения антигена антитела начинают вырабатываться медленно (через 5–7 дней), их концентрация невысокая. Главное достижение — образование <strong>клеток памяти</strong>.
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- БЛОК 2: ОПОРНО-ДВИГАТЕЛЬНАЯ СИСТЕМА        -->
+            <!-- ========================================== -->
+            <section id="content-block2" class="tab-content hidden section-fade space-y-6">
+                <div class="bg-gradient-to-r from-amber-600 to-orange-500 rounded-2xl p-6 text-white shadow-sm">
+                    <div class="inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs font-semibold mb-3">
+                        <i data-lucide="bone" class="w-3.5 h-3.5"></i> Темы 11–15
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold">Блок 2: Опорно-двигательная система</h2>
+                    <p class="text-amber-100 mt-2 text-sm sm:text-base max-w-2xl">Разберите макро- и микроскопическое строение кости (остеон), химический состав с опытами, типы соединений и классификацию суставов.</p>
+                </div>
+
+                <!-- 2.1 Макро и микро строение кости -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm font-bold">1</span>
+                            Макроскопическое строение трубчатой кости
+                        </h3>
+                        <ul class="space-y-2.5 text-sm text-slate-700">
+                            <li class="flex gap-2"><span class="text-amber-500 font-bold">•</span> <div><strong>Надкостница:</strong> плотная оболочка. Обеспечивает рост кости в <em>толщину</em>, питание и срастание при переломах.</div></li>
+                            <li class="flex gap-2"><span class="text-amber-500 font-bold">•</span> <div><strong>Компактное вещество:</strong> плотный наружный слой диафиза (тела кости), даёт прочность.</div></li>
+                            <li class="flex gap-2"><span class="text-amber-500 font-bold">•</span> <div><strong>Губчатое вещество:</strong> находится в эпифизах (головках), содержит <strong>красный костный мозг</strong> (кроветворение).</div></li>
+                            <li class="flex gap-2"><span class="text-amber-500 font-bold">•</span> <div><strong>Жёлтый костный мозг:</strong> заполняет костномозговую полость диафиза (жировая ткань, запас энергии).</div></li>
+                            <li class="flex gap-2"><span class="text-amber-500 font-bold">•</span> <div><strong>Суставной хрящ:</strong> покрывает головки кости; обеспечивает рост в <em>длину</em> и уменьшает трение.</div></li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm font-bold">2</span>
+                            Микроскопическое строение: Остеон
+                        </h3>
+                        <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-3">
+                            <!-- Простая SVG схема остеона -->
+                            <svg viewBox="0 0 120 120" class="w-28 h-28 flex-shrink-0">
+                                <circle cx="60" cy="60" r="54" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                                <circle cx="60" cy="60" r="40" fill="none" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 2"/>
+                                <circle cx="60" cy="60" r="26" fill="none" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 2"/>
+                                <circle cx="60" cy="60" r="10" fill="#ef4444"/>
+                                <!-- Остеоциты -->
+                                <ellipse cx="60" cy="27" rx="4" ry="2.5" fill="#78350f"/>
+                                <ellipse cx="60" cy="93" rx="4" ry="2.5" fill="#78350f"/>
+                                <ellipse cx="27" cy="60" rx="2.5" ry="4" fill="#78350f"/>
+                                <ellipse cx="93" cy="60" rx="2.5" ry="4" fill="#78350f"/>
+                            </svg>
+                            <div class="text-xs text-slate-700 space-y-1.5">
+                                <p><strong>Остеон</strong> — структурно-функциональная единица компактного вещества кости.</p>
+                                <p>• <strong>Гаверсов канал</strong> (в центре): содержит кровеносные сосуды и нервы.</p>
+                                <p>• <strong>Костные пластинки:</strong> концентрические цилиндры вокруг канала.</p>
+                                <p>• <strong>Остеоциты:</strong> зрелые костные клетки в лакунах между пластинками.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2.2 Химический состав кости и эксперименты -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm font-bold">3</span>
+                        Химический состав кости и классические эксперименты
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl bg-sky-50 border border-sky-200">
+                            <div class="font-bold text-sky-900 text-sm mb-2">🧪 Опыт 1: Кость в соляной кислоте (HCl)</div>
+                            <p class="text-xs text-sky-800 mb-2"><strong>Что происходит:</strong> кислота растворяет <em>минеральные (неорганические) вещества</em> (соли Ca и P). В кости остаются только <strong>органические вещества</strong> (белок оссеин, коллаген).</p>
+                            <p class="text-xs font-semibold text-sky-900 bg-white/70 p-2 rounded-lg">Результат: кость становится мягкой, гибкой — её можно завязать в узел!</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-orange-50 border border-orange-200">
+                            <div class="font-bold text-orange-900 text-sm mb-2">🔥 Опыт 2: Прокаливание кости на огне</div>
+                            <p class="text-xs text-orange-800 mb-2"><strong>Что происходит:</strong> при высокой температуре выгорают <em>органические вещества</em> (оссеин). В кости остаются только <strong>минеральные соли</strong> (кальция, фосфора).</p>
+                            <p class="text-xs font-semibold text-orange-900 bg-white/70 p-2 rounded-lg">Результат: кость становится очень твёрдой, но <strong>хрупкой</strong> — рассыпается в порошок при ударе!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2.3 Виды соединений и суставов -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm font-bold">4</span>
+                        Виды соединений костей
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="font-bold text-slate-900 mb-1">1. Неподвижное (фиброзное)</div>
+                            <p class="text-slate-600">Швы между костями черепа, срастание крестцовых позвонков.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="font-bold text-slate-900 mb-1">2. Полуподвижное (хрящевое)</div>
+                            <p class="text-slate-600">Соединение позвонков межпозвоночными дисками, рёбер с грудиной.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="font-bold text-slate-900 mb-1">3. Подвижное (сустав)</div>
+                            <p class="text-slate-600">Кости разделены суставной полостью с синовиальной жидкостью.</p>
+                        </div>
+                    </div>
+
+                    <h4 class="text-sm font-bold text-slate-900 mb-2">Классификация суставов (примеры и движения):</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs text-left border-collapse">
+                            <thead>
+                                <tr class="bg-amber-50 text-amber-900">
+                                    <th class="p-2.5 border border-amber-200">Тип сустава</th>
+                                    <th class="p-2.5 border border-amber-200">Примеры в скелете</th>
+                                    <th class="p-2.5 border border-amber-200">Оси и виды движений</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr><td class="p-2.5 font-bold">Шаровидный</td><td class="p-2.5">Плечевой, тазобедренный</td><td class="p-2.5">Трёхосный: сгибание/разгибание, отведение/приведение, вращение</td></tr>
+                                <tr class="bg-slate-50"><td class="p-2.5 font-bold">Блоковидный</td><td class="p-2.5">Локтевой, коленный, фаланги пальцев</td><td class="p-2.5">Одноосный: только сгибание и разгибание</td></tr>
+                                <tr><td class="p-2.5 font-bold">Цилиндрический</td><td class="p-2.5">Атлант и эпистрофей (1 и 2 шейные позвонки)</td><td class="p-2.5">Одноосный: вращение вокруг вертикальной оси</td></tr>
+                                <tr class="bg-slate-50"><td class="p-2.5 font-bold">Эллипсовидный</td><td class="p-2.5">Лучезапястный сустав</td><td class="p-2.5">Двухосный: сгибание/разгибание, отведение/приведение</td></tr>
+                                <tr><td class="p-2.5 font-bold">Седловидный</td><td class="p-2.5">Основание большого пальца руки</td><td class="p-2.5">Двухосный: противопоставление большого пальца</td></tr>
+                                <tr class="bg-slate-50"><td class="p-2.5 font-bold">Плоский</td><td class="p-2.5">Кости запястья и предплюсны</td><td class="p-2.5">Скольжение с небольшой амплитудой</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- БЛОК 3: НЕРВНАЯ СИСТЕМА И ЗДОРОВЬЕ         -->
+            <!-- ========================================== -->
+            <section id="content-block3" class="tab-content hidden section-fade space-y-6">
+                <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-6 text-white shadow-sm">
+                    <div class="inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs font-semibold mb-3">
+                        <i data-lucide="brain" class="w-3.5 h-3.5"></i> Темы 16–22
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold">Блок 3: Нервная система и здоровье</h2>
+                    <p class="text-indigo-100 mt-2 text-sm sm:text-base max-w-2xl">Рефлексы, отделы головного и спинного мозга, вегетативная НС (симпатика vs парасимпатика), а также влияние вредных привычек и гаджетов.</p>
+                </div>
+
+                <!-- 3.1 Рефлексы -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-bold">1</span>
+                        Безусловные vs Условные рефлексы
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200">
+                            <div class="font-bold text-indigo-900 text-sm mb-2">Безусловные рефлексы</div>
+                            <ul class="space-y-1.5 text-indigo-800 list-disc list-inside">
+                                <li>Врождённые, передаются по наследству.</li>
+                                <li>Постоянные (сохраняются всю жизнь).</li>
+                                <li>Осуществляются спинным мозгом и стволом ГМ.</li>
+                                <li><strong>Примеры:</strong> <em>коленный рефлекс</em> (разгибание ноги при ударе по сухожилию), <em>оборонительный</em> (отдёргивание руки от горячего), чихание.</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 rounded-xl bg-purple-50 border border-purple-200">
+                            <div class="font-bold text-purple-900 text-sm mb-2">Условные рефлексы</div>
+                            <ul class="space-y-1.5 text-purple-800 list-disc list-inside">
+                                <li>Приобретённые в течение жизни, индивидуальные.</li>
+                                <li>Непостоянные (могут угасать без подкрепления).</li>
+                                <li>Осуществляются корой больших полушарий (КБП).</li>
+                                <li><strong>Примеры:</strong> слюноотделение при виде лимона, реакция на звонок на урок, езда на велосипеде.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3.2 Серое и белое вещество, ЦНС и ПНС -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-900 mb-3">Белое и серое вещество</h3>
+                        <p class="text-xs text-slate-600 mb-3"><strong>Серое вещество</strong> образовано телами нейронов и дендритами. <strong>Белое вещество</strong> — длинными отростками (аксонами), покрытыми миелиновой оболочкой.</p>
+                        <div class="space-y-2 text-xs">
+                            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                                <strong class="text-slate-900">В спинном мозге:</strong> серое вещество внутри (в виде бабочки), белое — снаружи.
+                            </div>
+                            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                                <strong class="text-slate-900">В головном мозге:</strong> серое вещество образует <em>кору</em> (снаружи) и ядра внутри; белое — внутри (проводящие пути).
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-900 mb-3">ЦНС vs ПНС</h3>
+                        <div class="grid grid-cols-2 gap-3 text-xs">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="font-bold text-indigo-700 mb-1">ЦНС (Центральная)</div>
+                                <p class="text-slate-600">Головной и спинной мозг. Обрабатывает информацию, принимает решения, координирует рефлексы.</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="font-bold text-emerald-700 mb-1">ПНС (Периферическая)</div>
+                                <p class="text-slate-600">Нервы, нервные узлы (ганглии) и сплетения. Проводит импульсы между ЦНС и органами.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3.3 Отделы головного мозга и функции -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-900 mb-3">Функции отделов головного и спинного мозга</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="font-bold text-slate-900">Продолговатый мозг</div>
+                            <p class="text-slate-600 mt-1">Жизненно важные центры: дыхание, сердцебиение, глотание, кашель, чихание.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="font-bold text-slate-900">Мозжечок</div>
+                            <p class="text-slate-600 mt-1">Координация движений, поддержание равновесия и мышечного тонуса.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="font-bold text-slate-900">Средний мозг</div>
+                            <p class="text-slate-600 mt-1">Ориентировочные рефлексы на свет и звук («что такое?»), тонус мышц.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="font-bold text-slate-900">Промежуточный мозг</div>
+                            <p class="text-slate-600 mt-1">Таламус (фильтр чувств) и гипоталамус (голод, жажда, терморегуляция, сон).</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="font-bold text-slate-900">Кора больших полушарий</div>
+                            <p class="text-slate-600 mt-1">Высшая нервная деятельность: память, речь, мышление, сознание, анализ чувств.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="font-bold text-slate-900">Спинной мозг</div>
+                            <p class="text-slate-600 mt-1">Две функции: <strong>рефлекторная</strong> (простые рефлексы) и <strong>проводниковая</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3.4 Симпатическая vs Парасимпатическая НС -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-900 mb-3">Симпатическая vs Парасимпатическая нервная система</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs text-left border-collapse">
+                            <thead>
+                                <tr class="bg-indigo-50 text-indigo-900">
+                                    <th class="p-2.5 border border-indigo-200">Орган / Система</th>
+                                    <th class="p-2.5 border border-indigo-200">Симпатическая (Стресс, «бей или беги»)</th>
+                                    <th class="p-2.5 border border-indigo-200">Парасимпатическая (Покой, отдых)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr><td class="p-2.5 font-bold">Сердце</td><td class="p-2.5 text-rose-600 font-medium">Учащает и усиливает сокращения</td><td class="p-2.5 text-emerald-600 font-medium">Замедляет и ослабляет сокращения</td></tr>
+                                <tr class="bg-slate-50"><td class="p-2.5 font-bold">Зрачок</td><td class="p-2.5">Расширяет</td><td class="p-2.5">Сужает</td></tr>
+                                <tr><td class="p-2.5 font-bold">Бронхи</td><td class="p-2.5">Расширяет (больше кислорода)</td><td class="p-2.5">Сужает</td></tr>
+                                <tr class="bg-slate-50"><td class="p-2.5 font-bold">Пищеварение (ЖКТ)</td><td class="p-2.5">Тормозит перистальтику и секрецию</td><td class="p-2.5">Усиливает переваривание и выделение соков</td></tr>
+                                <tr><td class="p-2.5 font-bold">Сосуды кожи</td><td class="p-2.5">Сужает (повышает давление)</td><td class="p-2.5">Расширяет (снижает давление)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3.5 Вредные вещества и защита от гаджетов -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-900 mb-3">Влияние никотина, алкоголя и наркотиков</h3>
+                        <ul class="space-y-2 text-xs text-slate-700">
+                            <li><strong class="text-rose-600">Никотин:</strong> вызывает спазм сосудов головного мозга (кислородное голодание), ухудшает память, формирует сильную зависимость.</li>
+                            <li><strong class="text-amber-600">Алкоголь:</strong> разрушает нейроны коры, нарушает координацию движений (угнетает мозжечок), замедляет скорость реакции.</li>
+                            <li><strong class="text-purple-600">Наркотики:</strong> разрушают синаптическую передачу, вызывают необратимую гибель клеток мозга, тяжелую физическую и психическую зависимость.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-900 mb-3">Защита от электронных устройств</h3>
+                        <ul class="space-y-2 text-xs text-slate-700 list-disc list-inside">
+                            <li><strong>Правило 20-20-20:</strong> каждые 20 минут смотреть вдаль на 20 футов (6 м) в течение 20 секунд.</li>
+                            <li>Соблюдение расстояния до экрана (минимум 50–70 см для монитора) и правильной осанки.</li>
+                            <li>Ограничение времени перед сном и отключение синего света (ночной режим).</li>
+                            <li>Увлажнение комнаты, проветривание и регулярные физические перерывы.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ФЛЕШ-КАРТОЧКИ                              -->
+            <!-- ========================================== -->
+            <section id="content-flashcards" class="tab-content hidden section-fade space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm text-center">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-2">Интерактивные флеш-карточки</h2>
+                    <p class="text-sm text-slate-500 mb-6">Нажмите на карточку, чтобы перевернуть её и проверить определение ключевого термина.</p>
+
+                    <div class="max-w-md mx-auto perspective-1000 mb-6">
+                        <div id="flashcard-inner" onclick="flipCard()" class="relative w-full h-56 cursor-pointer transition-transform duration-500 transform-style-3d">
+                            <!-- Лицевая сторона -->
+                            <div class="absolute inset-0 bg-gradient-to-br from-sky-500 to-indigo-600 text-white rounded-2xl shadow-lg p-6 flex flex-col items-center justify-center backface-hidden">
+                                <span id="fc-category" class="text-xs uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full mb-3">Термин</span>
+                                <h3 id="fc-term" class="text-2xl sm:text-3xl font-bold">Антиген D</h3>
+                                <p class="text-xs text-sky-100 mt-4 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Нажмите, чтобы увидеть ответ</p>
+                            </div>
+                            <!-- Обратная сторона -->
+                            <div class="absolute inset-0 bg-white border-2 border-sky-500 text-slate-800 rounded-2xl shadow-lg p-6 flex flex-col items-center justify-center backface-hidden rotate-y-180">
+                                <p id="fc-definition" class="text-sm sm:text-base font-medium leading-relaxed">Белок на поверхности эритроцитов, определяющий положительный резус-фактор (Rh+).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-center gap-4">
+                        <button onclick="prevCard()" class="p-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </button>
+                        <span id="fc-counter" class="text-sm font-bold text-slate-600">1 / 10</span>
+                        <button onclick="nextCard()" class="p-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white transition-colors shadow-sm">
+                            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ИТОГОВЫЙ ТЕСТ (10 ВОПРОСОВ)                -->
+            <!-- ========================================== -->
+            <section id="content-quiz" class="tab-content hidden section-fade space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-900">Итоговый тест (10 вопросов)</h2>
+                            <p class="text-sm text-slate-500 mt-1">Мгновенная проверка ответов по всем 3 блокам подготовки к СОЧ.</p>
+                        </div>
+                        <button onclick="resetQuiz()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors self-start sm:self-auto">
+                            Пройти заново
+                        </button>
+                    </div>
+
+                    <div id="quiz-container" class="space-y-6">
+                        <!-- Вопросы генерируются через JS -->
+                    </div>
+
+                    <div id="quiz-result" class="hidden mt-8 p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+                        <h3 class="text-xl font-bold text-emerald-900 mb-1">Тест завершён!</h3>
+                        <p id="quiz-result-text" class="text-emerald-700 font-medium"></p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Подвал -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            Интерактивный конспект для подготовки к СОЧ по биологии (9 класс, 2 четверть). Удачи на экзамене!
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT ЛОГИКА                          -->
+    <!-- ========================================== -->
+    <script>
+        // Инициализация иконок Lucide
+        lucide.createIcons();
+
+        // 1. Навигация по вкладкам
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('content-' + tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+            const activeBtn = document.getElementById('nav-' + tabId);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+
+            // Если открыли блок 1, перерисовать график
+            if (tabId === 'block1') {
+                setTimeout(drawVaccineChart, 50);
+            }
+        }
+
+        // 2. Интерактивное сравнение эритроцитов (Человек vs Лягушка)
+        const rbcData = {
+            human: {
+                caption: 'Двояковогнутый диск (диаметр ~7–8 мкм)',
+                svg: `<svg viewBox="0 0 160 160" class="w-40 h-40">
+                        <defs>
+                            <radialGradient id="rbcGrad" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#9f1239"/>
+                                <stop offset="40%" stop-color="#e11d48"/>
+                                <stop offset="85%" stop-color="#f43f5e"/>
+                                <stop offset="100%" stop-color="#be123c"/>
+                            </radialGradient>
+                        </defs>
+                        <circle cx="80" cy="80" r="62" fill="url(#rbcGrad)"/>
+                        <circle cx="80" cy="80" r="24" fill="#881337" opacity="0.45"/>
+                    </svg>`,
+                html: `
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <span class="text-xs text-slate-500 font-semibold">Форма</span>
+                        <span class="text-sm font-bold text-slate-800">Двояковогнутый диск</span>
+                    </div>
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <span class="text-xs text-slate-500 font-semibold">Наличие ядра</span>
+                        <span class="text-sm font-bold text-rose-600">Ядра НЕТ (утрачено при созревании)</span>
+                    </div>
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <span class="text-xs text-slate-500 font-semibold">Размер и количество</span>
+                        <span class="text-sm font-bold text-slate-800">Мелкие, очень много (~4,5–5 млн/мм³)</span>
+                    </div>
+                    <div class="p-3 rounded-lg bg-rose-50 text-xs text-rose-900">
+                        <strong>Обоснование:</strong> отсутствие ядра освобождает место для большего количества гемоглобина, а двояковогнутая форма увеличивает площадь поверхности для быстрого газообмена O₂ и CO₂.
+                    </div>
+                `
+            },
+            frog: {
+                caption: 'Крупный овал с ядром (длина ~22–24 мкм)',
+                svg: `<svg viewBox="0 0 160 160" class="w-40 h-40">
+                        <ellipse cx="80" cy="80" rx="68" ry="44" fill="#e11d48" stroke="#be123c" stroke-width="3"/>
+                        <ellipse cx="80" cy="80" rx="22" ry="14" fill="#881337"/>
+                        <ellipse cx="76" cy="76" rx="8" ry="4" fill="#fda4af" opacity="0.35"/>
+                    </svg>`,
+                html: `
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <span class="text-xs text-slate-500 font-semibold">Форма</span>
+                        <span class="text-sm font-bold text-slate-800">Овальная, выпуклая</span>
+                    </div>
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <span class="text-xs text-slate-500 font-semibold">Наличие ядра</span>
+                        <span class="text-sm font-bold text-emerald-600">Ядро ЕСТЬ (крупное)</span>
+                    </div>
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <span class="text-xs text-slate-500 font-semibold">Размер и количество</span>
+                        <span class="text-sm font-bold text-slate-800">Крупные, мало (~0,4 млн/мм³)</span>
+                    </div>
+                    <div class="p-3 rounded-lg bg-emerald-50 text-xs text-emerald-900">
+                        <strong>Обоснование:</strong> лягушка — холоднокровное животное с низким уровнем обмена веществ. Её эритроциты переносят меньше кислорода, но живут дольше.
+                    </div>
+                `
+            }
+        };
+
+        function toggleRBC(type) {
+            const btnHuman = document.getElementById('btn-rbc-human');
+            const btnFrog = document.getElementById('btn-rbc-frog');
+            if (type === 'human') {
+                btnHuman.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-rose-600 shadow-sm';
+                btnFrog.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+            } else {
+                btnFrog.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-emerald-600 shadow-sm';
+                btnHuman.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+            }
+            document.getElementById('rbc-svg-container').innerHTML = rbcData[type].svg;
+            document.getElementById('rbc-caption').innerText = rbcData[type].caption;
+            document.getElementById('rbc-info').innerHTML = rbcData[type].html;
+        }
+        toggleRBC('human');
+
+        // 3. Интерактивный график вакцинации (Canvas)
+        let currentVaccineMode = 'both';
+
+        function highlightVaccine(mode) {
+            currentVaccineMode = mode;
+            ['btn-vac-1', 'btn-vac-2', 'btn-vac-both'].forEach(id => {
+                document.getElementById(id).className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all';
+            });
+            const exp = document.getElementById('vaccine-explanation');
+            if (mode === 'primary') {
+                document.getElementById('btn-vac-1').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white shadow-sm transition-all';
+                exp.innerHTML = '<strong>Первичный ответ (1-я вакцинация):</strong> антитела начинают вырабатываться медленно (через 5–7 дней), их уровень невысокий. Формируются <strong>клетки памяти</strong>.';
+            } else if (mode === 'secondary') {
+                document.getElementById('btn-vac-2').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white shadow-sm transition-all';
+                exp.innerHTML = '<strong>Вторичный ответ (2-я вакцинация):</strong> благодаря <strong>клеткам памяти</strong> иммунная система реагирует мгновенно (1–2 дня), вырабатывается <strong>в разы больше антител</strong>, и защита сохраняется надолго.';
+            } else {
+                document.getElementById('btn-vac-both').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition-all';
+                exp.innerHTML = '<strong>Сравнение:</strong> при повторном введении антигена время выработки антител сокращается, а их максимальная концентрация резко возрастает.';
+            }
+            drawVaccineChart();
+        }
+
+        function drawVaccineChart() {
+            const canvas = document.getElementById('vaccineChart');
+            if (!canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = (rect.width - 16) * dpr;
+            canvas.height = (rect.height - 16) * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width - 16;
+            const h = rect.height - 16;
+            const padL = 45, padR = 20, padT = 25, padB = 35;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Сетка
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = padT + (h - padT - padB) * (i / 4);
+                ctx.beginPath();
+                ctx.moveTo(padL, y);
+                ctx.lineTo(w - padR, y);
+                ctx.stroke();
+            }
+
+            // Оси
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padL, padT);
+            ctx.lineTo(padL, h - padB);
+            ctx.lineTo(w - padR, h - padB);
+            ctx.stroke();
+
+            // Подписи осей
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 11px Inter, sans-serif';
+            ctx.fillText('Время (дни)', w / 2 - 25, h - 8);
+            ctx.save();
+            ctx.translate(14, h / 2 + 30);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('Концентрация антител', 0, 0);
+            ctx.restore();
+
+            // Пунктиры моментов вакцинации
+            const x1 = padL + (w - padL - padR) * 0.1;
+            const x2 = padL + (w - padL - padR) * 0.52;
+
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = '#0284c7';
+            ctx.beginPath(); ctx.moveTo(x1, padT); ctx.lineTo(x1, h - padB); ctx.stroke();
+            ctx.strokeStyle = '#e11d48';
+            ctx.beginPath(); ctx.moveTo(x2, padT); ctx.lineTo(x2, h - padB); ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#0284c7';
+            ctx.fillText('1-я доза', x1 - 18, padT - 8);
+            ctx.fillStyle = '#e11d48';
+            ctx.fillText('2-я доза', x2 - 18, padT - 8);
+
+            // Кривая 1-й вакцинации
+            if (currentVaccineMode === 'primary' || currentVaccineMode === 'both') {
+                ctx.beginPath();
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 3;
+                const yBase = h - padB;
+                ctx.moveTo(padL, yBase);
+                ctx.lineTo(x1 + 15, yBase);
+                ctx.bezierCurveTo(x1 + 45, yBase, x1 + 65, yBase - (h - padT - padB) * 0.32, x1 + 95, yBase - (h - padT - padB) * 0.30);
+                ctx.bezierCurveTo(x1 + 135, yBase - (h - padT - padB) * 0.28, x2 - 20, yBase - (h - padT - padB) * 0.1, x2, yBase - (h - padT - padB) * 0.08);
+                ctx.stroke();
